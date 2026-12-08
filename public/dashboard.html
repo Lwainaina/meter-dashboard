@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meter Replacement Dashboard</title><link rel="icon" href="logo.png"><link rel="stylesheet" href="theme.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+header{background:#fff;padding:10px 28px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid var(--accent);box-shadow:0 1px 0 var(--brand)}.brand{display:flex;align-items:center;gap:16px}.brand img{height:48px;width:auto}
+header h1{font-size:1.15rem;margin:0;color:var(--brand)}header form{margin:0}header button{background:none;border:1px solid var(--brand);color:var(--brand);padding:6px 14px;border-radius:4px;cursor:pointer}
+main{padding:24px 28px;max-width:1200px;margin:auto}
+.progress{background:var(--card);padding:24px;border-radius:6px;border-left:6px solid var(--accent)}
+.progress .big{font-size:3rem;font-weight:700;color:var(--brand)}.bar{height:18px;background:#E1E6EB;border-radius:9px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .8s}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin:16px 0}
+.kpi{background:var(--card);padding:16px;border-radius:6px}.kpi b{display:block;font-size:1.7rem}.kpi span{color:var(--muted);font-size:.9rem}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:16px}.card{background:var(--card);padding:16px;border-radius:6px}
+.card h2{font-size:1rem;margin:0 0 12px;color:var(--brand)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #E1E6EB}td.n,th.n{text-align:right}
+@media(max-width:800px){.grid{grid-template-columns:1fr}main{padding:16px}}
+</style></head><body>
+<header><div class="brand"><img src="logo.png" alt="Kenya Power"><h1>Meter Replacement Dashboard</h1></div><form method="post" action="/logout"><button>Sign out</button></form></header>
+<main>
+<section class="progress"><span>Overall progress (installed ÷ total meters)</span><div class="big" id="pct">–</div><div class="bar"><i id="fill"></i></div></section>
+<section class="kpis">
+<div class="kpi"><b id="total">–</b><span>Total meters</span></div>
+<div class="kpi"><b id="inst" style="color:var(--ok)">–</b><span>Installed</span></div>
+<div class="kpi"><b id="pend">–</b><span>Pending</span></div>
+<div class="kpi"><b id="fail" style="color:var(--bad)">–</b><span>Failed</span></div>
+<div class="kpi"><b id="succ">–</b><span>Success rate (installed ÷ attempted)</span></div>
+</section>
+<section class="grid">
+<div class="card"><h2>Installations, last 30 days</h2><canvas id="daily" height="130"></canvas></div>
+<div class="card"><h2>By zone</h2><table><thead><tr><th>Zone</th><th class="n">Done</th><th class="n">Total</th><th class="n">%</th></tr></thead><tbody id="zones"></tbody></table></div>
+</section></main>
+<script>
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const get=u=>fetch(u).then(r=>{if(r.status==401)location='/login.html';return r.json()});
+const f=n=>Number(n||0).toLocaleString();
+async function load(){
+  const s=await get('/api/summary'),t=+s.TOTAL||0,i=+s.INSTALLED||0,x=+s.FAILED||0;
+  const pct=t?i/t*100:0,succ=(i+x)?i/(i+x)*100:0;
+  pct_.textContent=pct.toFixed(1)+'%';fill.style.width=pct+'%';
+  total.textContent=f(t);inst.textContent=f(i);pend.textContent=f(s.PENDING);fail.textContent=f(x);succ_.textContent=succ.toFixed(1)+'%';
+  const d=await get('/api/daily');
+  new Chart(daily,{type:'bar',data:{labels:d.map(r=>r.DAY.slice(5)),datasets:[
+    {label:'Installed',data:d.map(r=>r.INSTALLED),backgroundColor:css('--brand')},
+    {label:'Failed',data:d.map(r=>r.FAILED),backgroundColor:css('--bad')}]},
+    options:{scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true}}}});
+  const z=await get('/api/zones');
+  zones.innerHTML=z.map(r=>`<tr><td>${esc(r.ZONE)}</td><td class="n">${f(r.INSTALLED)}</td><td class="n">${f(r.TOTAL)}</td><td class="n">${(r.TOTAL?r.INSTALLED/r.TOTAL*100:0).toFixed(0)}%</td></tr>`).join('');
+}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct_=document.getElementById('pct'),succ_=document.getElementById('succ');
+load();setInterval(()=>location.reload(),300000);
+</script></body></html>

@@ -1,0 +1,15 @@
+# Install: sudo cp deploy/meter-dashboard.service /etc/systemd/system/
+# Then: sudo systemctl daemon-reload && sudo systemctl enable --now meter-dashboard
+[Unit]
+Description=Meter Replacement Dashboard
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/meter-dashboard
+ExecStart=/usr/bin/node server.js
+Restart=always
+User=meterapp
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target

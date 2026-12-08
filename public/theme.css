@@ -1,0 +1,12 @@
+/* === CORPORATE COLOURS: change these five values only === */
+:root{
+  --brand:#1F3A7D;      /* KPLC blue (sampled from logo) */
+  --brand-dark:#152B5E;
+  --accent:#F7C600;     /* KPLC yellow */
+  --ok:#2AA84A;         /* KPLC green: success / installed */
+  --bad:#C0392B;        /* failures stay red so they read as a warning */
+  --bg:#F3F5F9; --card:#fff; --text:#1B2433; --muted:#5B6575;
+  font-family:"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}

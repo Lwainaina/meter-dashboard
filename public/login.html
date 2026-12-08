@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in · Kenya Power Meter Replacement</title><link rel="icon" href="logo.png"><link rel="stylesheet" href="theme.css">
+<style>
+body{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+.side{background:var(--brand);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:flex-end;border-right:8px solid var(--accent);background:linear-gradient(160deg,var(--brand),var(--brand-dark))}
+.side h1{font-size:2.4rem;margin:0 0 8px;line-height:1.1}.side p{margin:0;opacity:.8}
+.logo{background:#fff;width:112px;padding:10px;border-radius:8px;margin-bottom:auto}.logo img{display:block;width:100%;height:auto}
+main{display:grid;place-items:center;padding:24px}
+form{width:min(360px,100%)}h2{margin:0 0 24px;color:var(--brand)}
+label{display:block;font-size:.9rem;margin:16px 0 6px;color:var(--muted)}
+input{width:100%;padding:12px;border:1px solid #B8C2CC;border-radius:4px;font-size:1rem}
+button{margin-top:24px;width:100%;padding:12px;background:var(--ok);color:#fff;border:0;border-radius:4px;font-size:1rem;cursor:pointer}
+button:hover{filter:brightness(.9)}.err{display:none;color:var(--bad);margin-top:16px}
+@media(max-width:760px){body{grid-template-columns:1fr}.side{padding:24px;min-height:160px}}
+</style></head><body>
+<section class="side"><div class="logo"><img src="logo.png" alt="Kenya Power"></div><h1>Meter Replacement<br>Programme</h1><p>Progress and installation results</p></section>
+<main><form method="post" action="/login"><h2>Sign in</h2>
+<label for="u">Username</label><input id="u" name="username" autocomplete="username" required>
+<label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required>
+<button>Sign in</button><div class="err" id="e" role="alert"></div></form></main>
+<script>const q=new URLSearchParams(location.search).get('error');if(q){const e=document.getElementById('e');e.style.display='block';e.textContent=q=='1'?'Wrong username or password. Check both and try again.':'Cannot reach the database. Contact the system administrator.'}</script>
+</body></html>
