@@ -9,7 +9,4 @@ CREATE TABLE METER_REPLACEMENTS (
   INSTALL_DATE  DATE,
   FAIL_REASON   VARCHAR2(200)
 );
-CREATE TABLE APP_USERS (
-  USERNAME      VARCHAR2(50) PRIMARY KEY,
-  PASSWORD_HASH VARCHAR2(100) NOT NULL   -- bcrypt; create with: npm run hash -- "password"
-);
+-- Dashboard logins are stored in users.json on the server (see README), not in Oracle.

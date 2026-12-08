@@ -20,10 +20,14 @@ async function query(sql, binds = []) {
 }
 const guard = (req, res, next) => req.session.user ? next() : (req.path.startsWith('/api') ? res.sendStatus(401) : res.redirect('/login.html'));
 
+const fs = require('fs');
+const USERS_FILE = process.env.USERS_FILE || __dirname + '/users.json';
+function loadUsers() { try { return JSON.parse(fs.readFileSync(USERS_FILE, 'utf8')); } catch { return {}; } }
+
 app.post('/login', async (req, res) => {
   try {
-    const rows = await query('SELECT PASSWORD_HASH FROM APP_USERS WHERE USERNAME = :u', [req.body.username || '']);
-    if (rows.length && await bcrypt.compare(req.body.password || '', rows[0].PASSWORD_HASH)) {
+    const hash = loadUsers()[(req.body.username || '').trim().toLowerCase()];
+    if (hash && await bcrypt.compare(req.body.password || '', hash)) {
       req.session.user = req.body.username; return res.redirect('/');
     }
     res.redirect('/login.html?error=1');
