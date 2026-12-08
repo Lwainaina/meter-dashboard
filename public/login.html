@@ -18,5 +18,5 @@ button:hover{filter:brightness(.9)}.err{display:none;color:var(--bad);margin-top
 <label for="u">Username</label><input id="u" name="username" autocomplete="username" required>
 <label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required>
 <button>Sign in</button><div class="err" id="e" role="alert"></div></form></main>
-<script>const q=new URLSearchParams(location.search).get('error');if(q){const e=document.getElementById('e');e.style.display='block';e.textContent=q=='1'?'Wrong username or password. Check both and try again.':'Cannot reach the database. Contact the system administrator.'}</script>
+<script>const q=new URLSearchParams(location.search).get('error');if(q){const e=document.getElementById('e');e.style.display='block';e.textContent=q=='1'?'Wrong username or password. Check both and try again.':q=='3'?'Too many failed attempts. This account is locked for 15 minutes.':'Sign-in is unavailable right now. Contact the system administrator.'}</script>
 </body></html>

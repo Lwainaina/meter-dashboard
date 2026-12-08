@@ -1,7 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const session = require('express-session');
-const bcrypt = require('bcryptjs');
+const auth = require('./auth');
 const oracledb = require('oracledb');
 oracledb.outFormat = oracledb.OUT_FORMAT_OBJECT;
 
@@ -10,6 +10,7 @@ app.set('trust proxy', 1); // running behind nginx
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 app.use(session({
+  store: new auth.SQLiteStore(),
   secret: process.env.SESSION_SECRET, resave: false, saveUninitialized: false,
   cookie: { httpOnly: true, sameSite: 'lax', maxAge: 8 * 3600e3, secure: process.env.COOKIE_SECURE === 'true' }
 }));
@@ -18,19 +19,17 @@ async function query(sql, binds = []) {
   const c = await oracledb.getConnection('pool');
   try { return (await c.execute(sql, binds)).rows; } finally { await c.close(); }
 }
-const guard = (req, res, next) => req.session.user ? next() : (req.path.startsWith('/api') ? res.sendStatus(401) : res.redirect('/login.html'));
+const guard = (req, res, next) => req.session.user && auth.isActive(req.session.user) ? next() : (req.path.startsWith('/api') ? res.sendStatus(401) : res.redirect('/login.html'));
 
-const fs = require('fs');
-const USERS_FILE = process.env.USERS_FILE || __dirname + '/users.json';
-function loadUsers() { try { return JSON.parse(fs.readFileSync(USERS_FILE, 'utf8')); } catch { return {}; } }
-
-app.post('/login', async (req, res) => {
+app.post('/login', (req, res) => {
   try {
-    const hash = loadUsers()[(req.body.username || '').trim().toLowerCase()];
-    if (hash && await bcrypt.compare(req.body.password || '', hash)) {
-      req.session.user = req.body.username; return res.redirect('/');
-    }
-    res.redirect('/login.html?error=1');
+    const r = auth.authenticate(req.body.username, req.body.password, req.ip);
+    if (!r.ok) return res.redirect('/login.html?error=' + (r.reason === 'locked' ? 3 : 1));
+    req.session.regenerate(err => {            // new session id on every login
+      if (err) return res.redirect('/login.html?error=2');
+      req.session.user = r.user; req.session.role = r.role;
+      req.session.save(() => res.redirect('/'));   // first page after login = dashboard
+    });
   } catch (e) { console.error(e); res.redirect('/login.html?error=2'); }
 });
 app.post('/logout', (req, res) => req.session.destroy(() => res.redirect('/login.html')));
